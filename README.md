@@ -1,4 +1,4 @@
-# AIHackathon — Multi-Agent Robustness Checker for Causal Estimates
+# Multi-Agent Robustness Checker for Causal Estimates
 
 A multi-agent system that takes an econometric estimate from real housing-market
 data and **stress-tests how robust it is**. The headline question:

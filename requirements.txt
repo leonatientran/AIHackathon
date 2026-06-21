@@ -1,0 +1,5 @@
+uagents
+uagents-core
+requests
+anthropic
+numpy

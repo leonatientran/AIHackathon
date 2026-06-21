@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Environment & secrets — never commit API keys / agent seeds
+.env
+*.env
+
+# uAgents local state
+*.db
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

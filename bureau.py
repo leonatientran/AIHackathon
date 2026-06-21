@@ -15,7 +15,7 @@ from uagents import Bureau, Agent, Context
 from models import EstimationRequest, BaselineEstimate, RobustnessReport
 from panel import build_panel, panel_to_json, panel_from_json, panel_arrays
 from econ import simple_slope, robustness_battery
-from robustness_agent import _format_report
+from report import format_report
 
 # --- define the three agents (no network endpoints needed inside a Bureau) ---
 data_agent = Agent(name="data_agent", seed="robustness_data_agent_seed_v1")
@@ -62,7 +62,7 @@ async def estimate(ctx: Context, sender: str, msg: EstimationRequest):
 async def check(ctx: Context, sender: str, msg: BaselineEstimate):
     y, x, groups, period, metros = panel_arrays(panel_from_json(msg.panel_json))
     specs, summary = robustness_battery(y, x, groups, time_index=period, seed=0)
-    ctx.logger.info("\n" + _format_report(msg.question, msg.coefficient, specs, summary))
+    ctx.logger.info("\n" + format_report(msg.question, msg.coefficient, specs, summary))
 
 
 bureau = Bureau()

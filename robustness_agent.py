@@ -14,6 +14,7 @@ from uagents import Agent, Context
 from models import BaselineEstimate, RobustnessReport
 from panel import panel_from_json, panel_arrays
 from econ import robustness_battery
+from report import format_report
 
 robustness_agent = Agent(
     name="robustness_agent",
@@ -25,35 +26,6 @@ robustness_agent = Agent(
 print(f"\n--> ROBUSTNESS agent address (paste into estimation_agent): {robustness_agent.address}\n")
 
 
-def _format_report(question, baseline, specs, summary) -> str:
-    lines = [
-        "ROBUSTNESS CHECK",
-        f"Question: {question}",
-        f"Baseline coefficient: {baseline:.3f}",
-        "",
-        "Specifications:",
-    ]
-    for s in specs:
-        flag = "ok " if s["significant"] else "ns "
-        lines.append(f"  [{flag}] {s['spec']:<22} coef={s['coef']:+.3f}  ({s['note']})")
-    lines += [
-        "",
-        f"Fixed-effects survives: {summary['fe_survives']}",
-        f"Sign consistent across specs: {summary['sign_consistent']}",
-        f"Significant in {summary['significant_share']*100:.0f}% of specs",
-        f"Coefficient range: [{summary['coef_min']:.3f}, {summary['coef_max']:.3f}]",
-        f"Permutation placebo p-value: {summary['permutation_p']:.3f}",
-        f"ROBUSTNESS SCORE: {summary['robustness_score']}/100",
-    ]
-    verdict = (
-        "ROBUST" if summary["robustness_score"] >= 75
-        else "FRAGILE" if summary["robustness_score"] >= 50
-        else "NOT ROBUST (likely confounded)"
-    )
-    lines.append(f"VERDICT: {verdict}")
-    return "\n".join(lines)
-
-
 @robustness_agent.on_message(model=BaselineEstimate)
 async def check(ctx: Context, sender: str, msg: BaselineEstimate):
     ctx.logger.info(
@@ -63,7 +35,7 @@ async def check(ctx: Context, sender: str, msg: BaselineEstimate):
     y, x, groups, period, metros = panel_arrays(panel)
 
     specs, summary = robustness_battery(y, x, groups, time_index=period, seed=0)
-    report_text = _format_report(msg.question, msg.coefficient, specs, summary)
+    report_text = format_report(msg.question, msg.coefficient, specs, summary)
     ctx.logger.info("\n" + report_text)
 
     # If a coordinator is listening, this is where you'd ctx.send the report.
